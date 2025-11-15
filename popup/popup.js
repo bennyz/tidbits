@@ -71,12 +71,36 @@ function updateStats() {
   const total = allTidbits.length;
   const filtered = filteredTidbits.length;
 
+  let baseText = '';
   if (total === 0) {
-    statsText.textContent = 'No tidbits yet';
-  } else if (filtered === total) {
-    statsText.textContent = `${total} tidbit${total !== 1 ? 's' : ''}`;
+    baseText = 'No tidbits yet';
+    statsText.textContent = baseText;
   } else {
-    statsText.textContent = `Showing ${filtered} of ${total} tidbits`;
+    if (filtered === total) {
+      baseText = `${total} tidbit${total !== 1 ? 's' : ''}`;
+    } else {
+      baseText = `Showing ${filtered} of ${total} tidbits`;
+    }
+
+    // Get storage quota info
+    browser.runtime.sendMessage({ type: 'getStorageInfo' }).then(info => {
+      const quotaKB = Math.round(info.quota / 1024);
+      const usedKB = (info.bytesInUse / 1024).toFixed(1);
+      const quotaIndicator = info.percentUsed > 80 ? ' ⚠️' : '';
+      statsText.textContent = `${baseText} • ${usedKB}KB / ${quotaKB}KB used${quotaIndicator}`;
+
+      // Change color if quota is high
+      if (info.percentUsed > 90) {
+        statsText.style.color = '#d32f2f';
+      } else if (info.percentUsed > 80) {
+        statsText.style.color = '#f57c00';
+      } else {
+        statsText.style.color = '';
+      }
+    }).catch(() => {
+      // If storage info fails, just show basic stats
+      statsText.textContent = baseText;
+    });
   }
 }
 

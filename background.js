@@ -34,17 +34,28 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
 
 // Save tidbit to storage
 function saveTidbit(tidbit) {
-  browser.storage.local.get(['tidbits']).then(result => {
+  browser.storage.sync.get(['tidbits']).then(result => {
     const tidbits = result.tidbits || [];
     tidbits.unshift(tidbit); // Add to beginning
 
-    browser.storage.local.set({ tidbits: tidbits }).then(() => {
+    browser.storage.sync.set({ tidbits: tidbits }).then(() => {
       // Show notification
       browser.notifications.create({
         type: "basic",
         title: "Tidbit Saved!",
         message: tidbit.text.substring(0, 100) + (tidbit.text.length > 100 ? "..." : "")
       });
+    }).catch(error => {
+      // Handle quota exceeded error
+      if (error.message.includes('QuotaExceededError') || error.message.includes('QUOTA_BYTES')) {
+        browser.notifications.create({
+          type: "basic",
+          title: "Storage Quota Exceeded!",
+          message: "Your tidbits collection is too large for Firefox Sync. Consider exporting and deleting old tidbits."
+        });
+      } else {
+        console.error('Error saving tidbit:', error);
+      }
     });
   });
 }
@@ -52,25 +63,56 @@ function saveTidbit(tidbit) {
 // Listen for messages from popup or content script
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "getTidbits") {
-    browser.storage.local.get(['tidbits']).then(result => {
+    browser.storage.sync.get(['tidbits']).then(result => {
       sendResponse({ tidbits: result.tidbits || [] });
     });
     return true; // Keep channel open for async response
   }
 
   if (message.type === "updateTidbits") {
-    browser.storage.local.set({ tidbits: message.tidbits }).then(() => {
+    browser.storage.sync.set({ tidbits: message.tidbits }).then(() => {
       sendResponse({ success: true });
+    }).catch(error => {
+      console.error('Error updating tidbits:', error);
+      sendResponse({ success: false, error: error.message });
     });
     return true;
   }
 
   if (message.type === "deleteTidbit") {
-    browser.storage.local.get(['tidbits']).then(result => {
+    browser.storage.sync.get(['tidbits']).then(result => {
       const tidbits = result.tidbits || [];
       const filtered = tidbits.filter(t => t.id !== message.id);
-      browser.storage.local.set({ tidbits: filtered }).then(() => {
+      browser.storage.sync.set({ tidbits: filtered }).then(() => {
         sendResponse({ success: true });
+      });
+    });
+    return true;
+  }
+
+  if (message.type === "getStorageInfo") {
+    browser.storage.sync.getBytesInUse(['tidbits']).then(bytesInUse => {
+      // Firefox Sync quota is approximately 100KB (102400 bytes)
+      const quota = 102400;
+      const percentUsed = Math.round((bytesInUse / quota) * 100);
+      sendResponse({
+        bytesInUse: bytesInUse,
+        quota: quota,
+        percentUsed: percentUsed
+      });
+    }).catch(() => {
+      // If getBytesInUse is not supported, estimate size
+      browser.storage.sync.get(['tidbits']).then(result => {
+        const tidbits = result.tidbits || [];
+        const estimatedBytes = JSON.stringify(tidbits).length;
+        const quota = 102400;
+        const percentUsed = Math.round((estimatedBytes / quota) * 100);
+        sendResponse({
+          bytesInUse: estimatedBytes,
+          quota: quota,
+          percentUsed: percentUsed,
+          estimated: true
+        });
       });
     });
     return true;

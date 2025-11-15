@@ -5,12 +5,14 @@ A Firefox browser extension for saving and organizing interesting excerpts from 
 ## Features
 
 - **Easy Saving**: Select any text on a webpage, right-click, and save it as a tidbit
+- **Cloud Sync**: Automatically syncs across all your Firefox browsers via Firefox Sync
 - **Organized Collection**: Browse all your saved excerpts in one place
 - **Tagging System**: Categorize tidbits with custom tags
 - **Search & Filter**: Quickly find tidbits by searching text or filtering by tags
 - **Random Discovery**: Click the random button to rediscover forgotten gems
 - **Favorites**: Star your most important tidbits
 - **Source Tracking**: Every tidbit saves the source URL and page title
+- **Storage Monitor**: Real-time display of sync storage usage with warnings
 - **Export**: Download your entire collection as JSON
 
 ## Installation
@@ -58,6 +60,25 @@ To create a signed extension for permanent installation:
    - Create a developer account if you don't have one
    - Submit your extension for signing
    - Once approved, you can install the signed .xpi file permanently
+
+### Enable Firefox Sync (Recommended)
+
+To sync your tidbits across devices:
+
+1. **Create a Firefox Account** (if you don't have one)
+   - Click the menu button (☰) in Firefox
+   - Click "Sign in to Sync"
+   - Follow the prompts to create an account
+
+2. **Sign in on all devices**
+   - Sign into the same Firefox Account on all your devices
+   - Your tidbits will automatically sync
+
+3. **Verify sync is working**
+   - Save a tidbit on one device
+   - Open the extension on another device - it should appear within seconds
+
+**No Firefox Account?** The extension works fine without sync - your tidbits will be stored locally on each device.
 
 ## Usage
 
@@ -125,12 +146,23 @@ tidbits/
 └── README.md            # This file
 ```
 
-## Data Storage
+## Data Storage & Sync
 
-Tidbits are stored locally using the Firefox `browser.storage.local` API. Your data:
-- Stays on your device
-- Is not synced across devices (unless you use Firefox Sync)
-- Can be exported anytime
+Tidbits are stored using the Firefox `browser.storage.sync` API. Your data:
+- **Automatically syncs** across all your Firefox browsers when signed into your Firefox Account
+- **End-to-end encrypted** by Firefox Sync
+- **Works offline** - syncs when you're back online
+- Can be exported anytime as JSON backup
+
+### Storage Limits
+
+Firefox Sync has storage quotas:
+- **Total limit**: ~100KB for sync storage
+- **Monitoring**: The extension shows storage usage in the stats bar
+- **Warnings**: You'll get notifications if approaching the limit
+- **What to do**: Export and delete old tidbits, or use selective tags to manage your collection
+
+The popup displays real-time storage usage (e.g., "15 tidbits • 12.3KB / 100KB used"). A warning indicator (⚠️) appears when using more than 80% of quota.
 
 ### Data Format
 
@@ -156,11 +188,14 @@ Each tidbit is stored as:
 ## Privacy
 
 This extension:
-- ✅ Stores all data locally on your device
 - ✅ Does not collect any analytics or telemetry
-- ✅ Does not send data to any external servers
+- ✅ Does not send data to any servers (except Firefox Sync when enabled)
 - ✅ Does not track your browsing history
 - ✅ Only accesses webpage content when you explicitly save a tidbit
+- ✅ Uses Firefox Sync's end-to-end encryption for data synchronization
+- ✅ Data synced through Mozilla's servers is encrypted - only you can decrypt it
+
+**Note**: When you're signed into Firefox with a Firefox Account, your tidbits automatically sync across your devices using Mozilla's encrypted sync service. You maintain full control and can disable sync anytime in Firefox settings.
 
 ## Development
 
@@ -188,6 +223,14 @@ Contributions are welcome! Please:
 [Add your license here]
 
 ## Changelog
+
+### Version 1.1.0 (Firefox Sync)
+- **NEW**: Automatic cloud sync across all Firefox devices
+- **NEW**: Real-time storage quota monitoring in stats bar
+- **NEW**: Visual warnings when approaching storage limits
+- **NEW**: Error handling for quota exceeded scenarios
+- Switched from local storage to Firefox Sync storage
+- Updated documentation with sync setup instructions
 
 ### Version 1.0.0 (Initial Release)
 - Save text excerpts from any webpage
