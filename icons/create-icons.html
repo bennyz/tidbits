@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Create Icons</title>
+</head>
+<body>
+  <h2>Tidbits Icon Generator</h2>
+  <p>Right-click each canvas below and "Save Image As" to create the icons:</p>
+
+  <div>
+    <h3>icon-48.png (48x48)</h3>
+    <canvas id="icon48" width="48" height="48"></canvas>
+  </div>
+
+  <div>
+    <h3>icon-96.png (96x96)</h3>
+    <canvas id="icon96" width="96" height="96"></canvas>
+  </div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+
+      // Background gradient
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Draw book icon
+      ctx.fillStyle = 'white';
+      const bookSize = size * 0.6;
+      const x = (size - bookSize) / 2;
+      const y = (size - bookSize) / 2;
+
+      // Book shape
+      ctx.fillRect(x, y, bookSize, bookSize);
+
+      // Book spine
+      ctx.fillStyle = '#764ba2';
+      ctx.fillRect(x, y, bookSize * 0.15, bookSize);
+
+      // Pages
+      ctx.fillStyle = '#f0f0f0';
+      const pageMargin = bookSize * 0.25;
+      const pageWidth = bookSize * 0.5;
+      const pageHeight = bookSize * 0.08;
+
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(
+          x + pageMargin,
+          y + pageMargin + (i * bookSize * 0.15),
+          pageWidth,
+          pageHeight
+        );
+      }
+    }
+
+    drawIcon(document.getElementById('icon48'), 48);
+    drawIcon(document.getElementById('icon96'), 96);
+  </script>
+</body>
+</html>

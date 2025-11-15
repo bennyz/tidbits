@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Tidbits</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>📚 Tidbits</h1>
+      <div class="header-actions">
+        <button id="randomBtn" class="icon-btn" title="Random Tidbit">🎲</button>
+        <button id="exportBtn" class="icon-btn" title="Export">💾</button>
+      </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search tidbits..." class="search-input">
+      <div class="filter-tags">
+        <select id="tagFilter" class="tag-select">
+          <option value="">All Tags</option>
+        </select>
+        <button id="clearFilterBtn" class="small-btn">Clear</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <span id="statsText">No tidbits yet</span>
+    </div>
+
+    <!-- Tidbits List -->
+    <div id="tidbitsList" class="tidbits-list">
+      <div class="empty-state">
+        <p>No tidbits saved yet!</p>
+        <p class="hint">Select text on any webpage, right-click, and choose "Save as Tidbit"</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tidbit Card Template (hidden) -->
+  <template id="tidbitTemplate">
+    <div class="tidbit-card">
+      <div class="tidbit-header">
+        <div class="tidbit-meta">
+          <span class="tidbit-source"></span>
+          <span class="tidbit-date"></span>
+        </div>
+        <div class="tidbit-actions">
+          <button class="action-btn favorite-btn" title="Favorite">⭐</button>
+          <button class="action-btn edit-btn" title="Edit Tags">🏷️</button>
+          <button class="action-btn delete-btn" title="Delete">🗑️</button>
+        </div>
+      </div>
+      <div class="tidbit-text"></div>
+      <div class="tidbit-tags"></div>
+      <div class="tidbit-link">
+        <a class="source-link" href="#" target="_blank">View Source →</a>
+      </div>
+
+      <!-- Edit Tags Form (hidden by default) -->
+      <div class="edit-tags-form" style="display: none;">
+        <input type="text" class="tags-input" placeholder="Enter tags separated by commas">
+        <div class="form-actions">
+          <button class="save-tags-btn">Save</button>
+          <button class="cancel-tags-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script src="popup.js"></script>
+</body>
+</html>
